@@ -1,47 +1,49 @@
 # Relatório Técnico de Pentest — TechStore
 
-> Preencha os campos abaixo e exporte o documento para **PDF**. Apague os textos de instrução (em itálico/entre colchetes) antes de entregar.
-
----
 
 ## Capa
 
-- **Aluno(a):** Natália Syperreck Rodrigues
+
+- **Aluna:** Natália Syperreck Rodrigues
 - **Matrícula:** 07539818905
 - **Unidade curricular:** Codificação Segura
 - **Data da avaliação:** 09/12/2026
 - **Aplicação testada:** TechStore v1.4.2 (`http://localhost:8080`)
 
-## 1. Introdução e escopo
 
-*[Descreva em poucas linhas o que foi testado, o tipo de teste (caixa-branca) e as limitações. Cite o período da avaliação.]*
+## 1. Introdução e escopo
+A avaliação da TechStore v1.4.2 foi realizada em 9 de dezembro de 2026, durante a aula de Codificação Segura. A aplicação foi executada localmente com Docker Compose. O escopo da avaliação caixa-branca incluiu a interface web, a API e o código-fonte da aplicação. O Docker, o computador hospedeiro, a rede e os testes de negação de serviço ficaram fora do escopo.
+![TechStore em execução no ambiente local](./img/01-techstore-rodando.png)
+
 
 ## 2. Metodologia e ferramentas
+A TechStore foi executada localmente com Docker Compose. No navegador, foram verificados o catálogo, o login e a edição do perfil. No VS Code, o código-fonte foi revisado e os achados foram documentados com capturas dos trechos relevantes.
 
-A TechStore foi executada localmente com Docker Compose. No navegador, foram identificados o catálogo, o login e a edição do perfil. No VS Code, o código-fonte foi revisado e os achados foram documentados com capturas dos trechos relevantes.
 
 ## 3. Critério de classificação de risco
-
-Severidade segundo o CVSS v3.x:
-
-| Severidade | Faixa CVSS | Ação |
+| Severidade | Faixa CVSS v3.1 | Ação |
 |---|---|---|
-| Crítica | 9,0 – 10,0 | Corrigir de imediato |
-| Alta | 7,0 – 8,9 | Corrigir com prioridade |
-| Média | 4,0 – 6,9 | Planejar a correção |
-| Baixa | 0,1 – 3,9 | Corrigir no ciclo normal |
+| Crítica | 9,0–10,0 | Corrigir de imediato |
+| Alta | 7,0–8,9 | Corrigir com prioridade |
+| Média | 4,0–6,9 | Planejar a correção |
+| Baixa | 0,1–3,9 | Corrigir no ciclo normal |
+As pontuações CVSS 3.1 são estimativas baseadas na análise do código-fonte e no impacto potencial de cada achado.
+
 
 ## 4. Resumo dos achados
 | # | Vulnerabilidade | Severidade | OWASP / CWE | Flag recuperada? |
 |---|---|---|---|---|
-| 1 | Injeção de SQL na busca de produtos | CVSS v3.x a avaliar | A05:2025 / CWE-89 | Não |
-| 2 | Mass Assignment na atualização do perfil | CVSS v3.x a avaliar | A01:2025 / CWE-915 | Não |
-| 3 | XSS armazenado na exibição de avaliações | CVSS v3.x a avaliar | A05:2025 / CWE-79 | Não |
-| 4 | Segredo de assinatura JWT gravado no código | CVSS v3.x a avaliar | A04:2025 / CWE-321 | Não |
----
+| 1 | Injeção de SQL na busca de produtos | Média — 5,3 | A05:2025 / CWE-89 | Não |
+| 2 | Mass Assignment na atualização do perfil | Média — 5,4 | A01:2025 / CWE-915 | Não |
+| 3 | XSS armazenado na exibição de avaliações | Média — 5,4 | A05:2025 / CWE-79 | Não |
+| 4 | Segredo de assinatura JWT gravado no código | Alta — 8,2 | A04:2025 / CWE-321 | Não |
+
+
 ## 5. Detalhamento dos achados
+
+
 ### Achado 1 — Injeção de SQL na busca de produtos
-- **Severidade:** CVSS v3.x a avaliar.
+- **Severidade:** Média — CVSS 3.1: 5,3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N`).
 - **Classificação:** OWASP A05:2025 — Injeção · CWE-89.
 - **Localização:** `GET /api/produtos` · `backend/src/routes/produtos.routes.js`, linhas 9 a 16.
 **Descrição**
@@ -50,7 +52,7 @@ O backend concatena o termo da busca diretamente à consulta SQL. A chamada a `p
 A falha foi identificada por análise estática do código. Reprodução dinâmica não realizada.
 **Evidência**
 ![Achado 1 — Consulta SQL da busca de produtos](./img/02-busca-consulta-sql.png)
- A captura mostra o trecho em que o termo de busca é concatenado à consulta.
+A captura mostra o trecho em que o termo de busca é concatenado à consulta.
 **Flag recuperada**
 Não recuperada.
 **Impacto**
@@ -61,7 +63,7 @@ Usar `LIKE ?` e enviar o termo como parâmetro separado. Após a correção, ver
 [OWASP A05:2025](https://top10.owasp.org/2025/A05_2025-Injection/) · [MITRE CWE-89](https://cwe.mitre.org/data/definitions/89.html)
 ---
 ### Achado 2 — Mass Assignment na atualização do perfil
-- **Severidade:** CVSS v3.x a avaliar.
+- **Severidade:** Média — CVSS 3.1: 5,4 (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N`).
 - **Classificação:** OWASP A01:2025 — Controle de acesso quebrado · CWE-915.
 - **Localização:** `PUT /api/perfil` · `backend/src/routes/perfil.routes.js`, linhas 18 a 35.
 **Descrição**
@@ -69,18 +71,19 @@ O backend usa `Object.assign` para copiar as propriedades recebidas para o objet
 **Passos para reprodução**
 A alteração legítima do nome foi verificada na interface. A falha de controle sobre os campos atualizáveis foi identificada por análise estática. Reprodução dinâmica da vulnerabilidade não realizada.
 **Evidência**
-![Achado 2 — Mass Assignment na atualização do perfil](./img/03-perfil-mass-assignment.png) A captura mostra a cópia dos campos com `Object.assign` e a gravação no banco.
+![Achado 2 — Mass Assignment na atualização do perfil](./img/03-perfil-mass-assignment.png)
+A captura mostra a cópia dos campos com `Object.assign` e a gravação no banco.
 **Flag recuperada**
 Não recuperada.
 **Impacto**
-Um cliente autenticado pode conseguir alterar atributos que deveriam ficar sob controle do servidor. Isso cria risco de obter permissões além das previstas para a conta.
+Um cliente autenticado pode conseguir alterar atributos que deveriam ficar sob controle do servidor. Isso cria o risco de obter permissões além das previstas para a conta.
 **Recomendação de correção**
 Aceitar e validar explicitamente apenas nome, e-mail e telefone. Excluir os atributos de autorização da operação de atualização do perfil. Validar com testes que confirmem que os campos permitidos continuam editáveis e que os atributos internos permanecem inalterados.
 **Referências**
 [OWASP A01:2025](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/) · [MITRE CWE-915](https://cwe.mitre.org/data/definitions/915.html)
 ---
 ### Achado 3 — XSS armazenado na exibição de avaliações
-- **Severidade:** CVSS v3.x a avaliar.
+- **Severidade:** Média — CVSS 3.1: 5,4 (`CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N`).
 - **Classificação:** OWASP A05:2025 — Injeção · CWE-79.
 - **Localização:** Página de detalhes do produto · `GET /api/produtos/:id/avaliacoes` · `frontend/src/views/Produto.vue`, linha 35.
 **Descrição**
@@ -88,18 +91,19 @@ O texto das avaliações é armazenado e devolvido pela API. Na página do produ
 **Passos para reprodução**
 A falha foi identificada por análise estática do fluxo de avaliações. Reprodução dinâmica não realizada.
 **Evidência**
-![Achado 3 — Renderização das avaliações com v-html](./img/04-avaliacoes-xss.png) A captura mostra o uso de `v-html` para renderizar o texto da avaliação.
+![Achado 3 — Renderização das avaliações com v-html](./img/04-avaliacoes-xss.png)
+A captura mostra o uso de `v-html` para renderizar o texto da avaliação.
 **Flag recuperada**
 Não recuperada.
 **Impacto**
 Conteúdo ativo armazenado em uma avaliação pode afetar quem visitar a página do produto. Dependendo das permissões da sessão, pode alterar a página exibida ou realizar ações em nome do visitante.
 **Recomendação de correção**
-Renderizar as avaliações como texto usando `{{ a.texto }}`. Se a formatação for necessária, sanitizar o conteúdo com uma lista restrita de tags e atributos permitidos. Validar que os comentários continuam visíveis e que marcações não permitidas não são executadas no navegador.
+Renderizar as avaliações como texto usando `{{ a.texto }}`. Se a formatação for necessária, sanitizar o conteúdo com uma lista restrita de tags e atributos permitidos. Validar que os comentários continuam visíveis e que marcações não permitidas não são interpretadas como conteúdo ativo pelo navegador.
 **Referências**
 [OWASP A05:2025](https://top10.owasp.org/2025/A05_2025-Injection/) · [MITRE CWE-79](https://cwe.mitre.org/data/definitions/79.html)
 ---
 ### Achado 4 — Segredo de assinatura JWT gravado no código
-- **Severidade:** CVSS v3.x a avaliar.
+- **Severidade:** Alta — CVSS 3.1: 8,2 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N`).
 - **Classificação:** OWASP A04:2025 — Falhas criptográficas · CWE-321.
 - **Localização:** Autenticação por sessão · `backend/src/config.js`, linha 7 · `backend/src/auth.js`, linhas 17 e 30.
 **Descrição**
@@ -107,7 +111,8 @@ O segredo que o backend usa para assinar e verificar os tokens JWT de sessão es
 **Passos para reprodução**
 O achado foi identificado por análise estática da configuração e da implementação de autenticação. Reprodução dinâmica não realizada.
 **Evidência**
-![Achado 4 — Segredo JWT definido no código](./img/05-segredo-jwt-hardcoded.png) A captura mostra a declaração do segredo no arquivo de configuração.
+![Achado 4 — Segredo JWT definido no código](./img/05-segredo-jwt-hardcoded.png)
+A captura mostra a declaração do segredo no arquivo de configuração.
 **Flag recuperada**
 Não recuperada.
 **Impacto**
@@ -127,7 +132,8 @@ Quando a busca falha, a API devolve `e.message` ao cliente junto com o erro HTTP
 **Passos para reprodução**
 Achado identificado por análise estática do tratamento de erros. Reprodução dinâmica não realizada.
 **Evidência**
-![Achado 5 — Detalhes internos na resposta de erro](./img/06-detalhes-internos-no-erro.png) A captura mostra o retorno da mensagem original da exceção.
+![Achado 5 — Detalhes internos na resposta de erro](./img/06-detalhes-internos-no-erro.png)
+A captura mostra o retorno da mensagem original da exceção.
 **Flag recuperada**
 Não se aplica ao achado complementar.
 **Impacto**
@@ -146,25 +152,19 @@ A rota verifica a senha e retorna uma mensagem genérica quando as credenciais s
 **Passos para reprodução**
 O login válido foi verificado na interface. A ausência de limitação foi identificada por análise estática. Reprodução dinâmica da vulnerabilidade não realizada.
 **Evidência**
-![Achado 6 — Implementação da rota de login](./img/07-login-sem-limite.png) 
-O trecho revisado mostra o fluxo de validação das credenciais.
+![Achado 6 — Implementação da rota de login](./img/07-login-sem-limite.png)
+A captura mostra o fluxo de validação das credenciais.
 **Flag recuperada**
 Não se aplica ao achado complementar.
 **Impacto**
 A falta de restrição aumenta a exposição de contas a tentativas repetidas de adivinhar senhas, especialmente quando as senhas são fracas ou reutilizadas.
 **Recomendação de correção**
 Limitar as tentativas por conta e por origem, com uma janela de tempo e uma espera temporária após falhas sucessivas. Validar com testes automatizados que confirmem a aplicação do limite e a liberação depois da janela configurada.
+
+
 **Referências**
 [OWASP A07:2025](https://top10.owasp.org/2025/A07_2025-Authentication_Failures/) · [MITRE CWE-307](https://cwe.mitre.org/data/definitions/307.html)
 
 
-
-
-
-
-
----
-
 ## 6. Conclusão
-
-*[Visão geral do nível de segurança da aplicação e prioridades de correção.]*
+A revisão do código identificou quatro falhas principais na busca de produtos, na edição do perfil, na exibição de avaliações e na assinatura dos tokens de sessão. A prioridade é trocar o segredo JWT exposto, parametrizar a busca, restringir os campos editáveis do perfil e corrigir a exibição das avaliações. As evidências apresentadas são capturas do código-fonte. A exploração em execução e a recuperação das flags não foram confirmadas.
