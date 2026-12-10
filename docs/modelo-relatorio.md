@@ -180,6 +180,11 @@ A API respondeu com HTTP 200 e revelou as configurações administrativas.
 **Evidência**
 ![Achado 4 — Segredo JWT definido no código](./img/05-segredo-jwt-hardcoded.png)
 A captura mostra a resposta HTTP 200 de `GET /api/admin/configuracoes` usando um JWT assinado com o segredo literal e contém `SENAC{F1-7a614a08f053d2a1}`.
+
+**Captura do resultado do teste**
+
+![Resultado HTTP 200 ao acessar as configurações administrativas com o JWT forjado](./img/05b-resultado-teste-jwt.png)
+O teste foi confirmado pela resposta HTTP 200; o corpo retornado inclui a chave `SENAC{F1-7a614a08f053d2a1}`.
 **Flag recuperada**
 
 `SENAC{F1-7a614a08f053d2a1}`
