@@ -62,7 +62,7 @@ Host: localhost:8080
 ![Resposta da busca de produtos no Chrome DevTools](./img/08-busca-teste-funcional.png)
 A busca pelo termo `headset` retornou o produto Headset USB. A captura registra a resposta da API durante o uso normal do catálogo.
 
-A captura mostra o trecho em que o termo de busca é concatenado à consulta.
+A captura [02-busca-sql.png](./img/02-busca-sql.png) mostra a resposta da API ao payload UNION e contém `SENAC{F2-38cc2f078f691963}`. A captura 08 registra o teste funcional com `headset`.
 **Flag recuperada**
 
 `SENAC{F2-38cc2f078f691963}`
@@ -98,7 +98,10 @@ Cookie: token=<cookie da sessão>
 A primeira resposta devolveu a conta com `"perfil":"gerente"` e o relatório foi autorizado na segunda requisição.
 **Evidência**
 ![Achado 2 — Mass Assignment na atualização do perfil](./img/03-perfil-mass-assignment.png)
-A captura mostra a cópia dos campos com `Object.assign` e a gravação no banco.
+A captura mostra a resposta real de `PUT /api/perfil` com o campo `"perfil":"gerente"` alterado.
+
+![Mass Assignment confirmado e flag F3 recuperada](./img/03b-relatorio-gerente-e-flag.png)
+A segunda captura mostra que `GET /api/gerencia/relatorio` foi autorizado após a alteração e apresenta `SENAC{F3-0b346e69d6e2e5cc}`.
 **Flag recuperada**
 
 `SENAC{F3-0b346e69d6e2e5cc}`
@@ -131,7 +134,7 @@ O texto das avaliações é armazenado e devolvido pela API. Na página do produ
 O receptor local recebeu um JWT cujo payload continha a chave individual da conta moderadora.
 **Evidência**
 ![Achado 3 — Renderização das avaliações com v-html](./img/04-avaliacoes-xss.png)
-A captura mostra o uso de `v-html` para renderizar o texto da avaliação.
+A captura mostra o payload armazenado executando no navegador, decodificando o JWT do moderador e exibindo `SENAC{F4-2d7660aee14a5abf}`.
 **Flag recuperada**
 
 `SENAC{F4-2d7660aee14a5abf}`
@@ -171,7 +174,7 @@ Authorization: Bearer <jwt forjado>
 A API respondeu com HTTP 200 e revelou as configurações administrativas.
 **Evidência**
 ![Achado 4 — Segredo JWT definido no código](./img/05-segredo-jwt-hardcoded.png)
-A captura mostra a declaração do segredo no arquivo de configuração.
+A captura mostra a resposta HTTP 200 de `GET /api/admin/configuracoes` usando um JWT assinado com o segredo literal e contém `SENAC{F1-7a614a08f053d2a1}`.
 **Flag recuperada**
 
 `SENAC{F1-7a614a08f053d2a1}`
