@@ -1,23 +1,27 @@
 # Relatório Técnico de Pentest — TechStore
-
-
 ## Capa
-
-
 - **Aluna:** Natália Syperreck Rodrigues
 - **Matrícula:** 07539818905
 - **Unidade curricular:** Codificação Segura
 - **Data da avaliação:** 09/12/2026
 - **Aplicação testada:** TechStore v1.4.2 (`http://localhost:8080`)
-
-
 ## 1. Introdução e escopo
 A avaliação da TechStore v1.4.2 foi realizada em 9 de dezembro de 2026, durante a aula de Codificação Segura. A aplicação foi executada localmente com Docker Compose. O escopo da avaliação caixa-branca incluiu a interface web, a API e o código-fonte da aplicação. O Docker, o computador hospedeiro, a rede e os testes de negação de serviço ficaram fora do escopo.
 ![TechStore em execução no ambiente local](./img/01-techstore-rodando.png)
-
-
 ## 2. Metodologia e ferramentas
 A TechStore foi executada localmente com Docker Compose. No navegador, foram verificados o catálogo, o login e a edição do perfil. No VS Code, o código-fonte foi revisado e os achados foram documentados com capturas dos trechos relevantes.
+
+O Chrome DevTools foi usado para registrar a requisição de busca e a resposta da API durante o uso normal do catálogo.
+
+O Horusec v2.8.0 foi executado para análise estática do projeto com o Docker desativado. A execução terminou com sucesso, sem vulnerabilidades reportadas pela ferramenta, e informou que 106 arquivos foram ignorados. Os quatro achados do relatório foram identificados pela revisão manual do código.
+![Resultado da análise estática com Horusec](./img/09-horusec-analise-estatica.png)
+
+O OWASP ZAP 2.17.0 foi usado em Modo de Segurança para registrar uma requisição GET da busca pelo termo `headset`. O histórico mostra que a API respondeu com HTTP 200 durante o teste funcional do catálogo.
+
+![Busca de produtos registrada no histórico do OWASP ZAP](./img/10-zap-busca-passiva.png)
+ 
+ O Burp Suite Community Edition foi usado como proxy HTTP, com a interceptação desligada, para registrar uma requisição GET da busca pelo termo `headset`. A API respondeu com HTTP 200 e retornou o produto Headset USB.
+![Busca de produtos registrada no histórico do Burp Suite](./img/11-burp-busca-passiva.png)
 
 
 ## 3. Critério de classificação de risco
@@ -28,8 +32,6 @@ A TechStore foi executada localmente com Docker Compose. No navegador, foram ver
 | Média | 4,0–6,9 | Planejar a correção |
 | Baixa | 0,1–3,9 | Corrigir no ciclo normal |
 As pontuações CVSS 3.1 são estimativas baseadas na análise do código-fonte e no impacto potencial de cada achado.
-
-
 ## 4. Resumo dos achados
 | # | Vulnerabilidade | Severidade | OWASP / CWE | Flag recuperada? |
 |---|---|---|---|---|
@@ -37,11 +39,7 @@ As pontuações CVSS 3.1 são estimativas baseadas na análise do código-fonte 
 | 2 | Mass Assignment na atualização do perfil | Média — 5,4 | A01:2025 / CWE-915 | Não |
 | 3 | XSS armazenado na exibição de avaliações | Média — 5,4 | A05:2025 / CWE-79 | Não |
 | 4 | Segredo de assinatura JWT gravado no código | Alta — 8,2 | A04:2025 / CWE-321 | Não |
-
-
 ## 5. Detalhamento dos achados
-
-
 ### Achado 1 — Injeção de SQL na busca de produtos
 - **Severidade:** Média — CVSS 3.1: 5,3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N`).
 - **Classificação:** OWASP A05:2025 — Injeção · CWE-89.
@@ -52,6 +50,10 @@ O backend concatena o termo da busca diretamente à consulta SQL. A chamada a `p
 A falha foi identificada por análise estática do código. Reprodução dinâmica não realizada.
 **Evidência**
 ![Achado 1 — Consulta SQL da busca de produtos](./img/02-busca-consulta-sql.png)
+
+![Resposta da busca de produtos no Chrome DevTools](./img/08-busca-teste-funcional.png)
+A busca pelo termo `headset` retornou o produto Headset USB. A captura registra a resposta da API durante o uso normal do catálogo.
+
 A captura mostra o trecho em que o termo de busca é concatenado à consulta.
 **Flag recuperada**
 Não recuperada.
@@ -160,11 +162,10 @@ Não se aplica ao achado complementar.
 A falta de restrição aumenta a exposição de contas a tentativas repetidas de adivinhar senhas, especialmente quando as senhas são fracas ou reutilizadas.
 **Recomendação de correção**
 Limitar as tentativas por conta e por origem, com uma janela de tempo e uma espera temporária após falhas sucessivas. Validar com testes automatizados que confirmem a aplicação do limite e a liberação depois da janela configurada.
-
-
 **Referências**
 [OWASP A07:2025](https://top10.owasp.org/2025/A07_2025-Authentication_Failures/) · [MITRE CWE-307](https://cwe.mitre.org/data/definitions/307.html)
-
-
 ## 6. Conclusão
+
 A revisão do código identificou quatro falhas principais na busca de produtos, na edição do perfil, na exibição de avaliações e na assinatura dos tokens de sessão. A prioridade é trocar o segredo JWT exposto, parametrizar a busca, restringir os campos editáveis do perfil e corrigir a exibição das avaliações. As evidências apresentadas são capturas do código-fonte. A exploração em execução e a recuperação das flags não foram confirmadas.
+
+As evidências incluem capturas do código-fonte, o resultado da análise estática no Horusec e o registro de uma busca normal no ZAP e no Burp Suite. A reprodução das vulnerabilidades e a recuperação das flags permanecem pendentes.
