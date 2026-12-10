@@ -140,6 +140,11 @@ O receptor local recebeu um JWT cujo payload continha a chave individual da cont
 
 **Resultado do teste:** o JavaScript armazenado foi executado no contexto da sessão do moderador. A captura mostra o texto **“XSS ARMAZENADO EXECUTADO”** e a flag obtida ao decodificar o campo `chave_moderacao` do JWT: `SENAC{F4-2d7660aee14a5abf}`.
 
+**Captura do teste na página do produto**
+
+![Avaliação armazenada renderizada e payload XSS executado na página do produto](./img/04b-resultado-teste-xss.png)
+A captura mostra a página real do produto com a avaliação publicada e o payload executado, substituindo a imagem quebrada pelo texto **“XSS EXECUTADO NA AVALIAÇÃO”**. Nessa captura, o valor aparece como `undefined`; a flag recuperada está demonstrada na captura anterior, `04-avaliacoes-xss.png`.
+
 **Flag recuperada**
 
 `SENAC{F4-2d7660aee14a5abf}`
