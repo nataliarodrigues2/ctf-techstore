@@ -132,9 +132,14 @@ O texto das avaliações é armazenado e devolvido pela API. Na página do produ
 6. Decodifique a parte intermediária do JWT recebido (Base64URL) para ler o campo `chave_moderacao`.
 
 O receptor local recebeu um JWT cujo payload continha a chave individual da conta moderadora.
+
 **Evidência**
+**Captura do resultado do teste — execução no navegador do moderador**
+
 ![Achado 3 — Renderização das avaliações com v-html](./img/04-avaliacoes-xss.png)
-A captura mostra o payload armazenado executando no navegador, decodificando o JWT do moderador e exibindo `SENAC{F4-2d7660aee14a5abf}`.
+
+**Resultado do teste:** o JavaScript armazenado foi executado no contexto da sessão do moderador. A captura mostra o texto **“XSS ARMAZENADO EXECUTADO”** e a flag obtida ao decodificar o campo `chave_moderacao` do JWT: `SENAC{F4-2d7660aee14a5abf}`.
+
 **Flag recuperada**
 
 `SENAC{F4-2d7660aee14a5abf}`
