@@ -62,7 +62,7 @@ Host: localhost:8080
 ![Resposta da busca de produtos no Chrome DevTools](./img/08-busca-teste-funcional.png)
 A busca pelo termo `headset` retornou o produto Headset USB. A captura registra a resposta da API durante o uso normal do catálogo.
 
-A captura [02-busca-sql.png](./img/02-busca-sql.png) mostra a resposta da API ao payload UNION e contém `SENAC{F2-38cc2f078f691963}`. A captura 08 registra o teste funcional com `headset`.
+![Resultado do teste de injeção de SQL](./img/02-busca-sql.png) A captura mostra a resposta da API ao payload UNION e contém `SENAC{F2-38cc2f078f691963}`. A captura 08 registra o teste funcional com `headset`.
 **Flag recuperada**
 
 `SENAC{F2-38cc2f078f691963}`
